@@ -24,13 +24,15 @@ class Args:
     port: int = 8000
 
     display: bool = False
-
+    # 50Hz 기준 1000스텝이면 약 20초짜리 에피소드
+    max_episode_steps: int | None = 1000
 
 def main(args: Args) -> None:
     runtime = _runtime.Runtime(
         environment=_env.AlohaSimEnvironment(
             task=args.task,
             seed=args.seed,
+            max_episode_steps=args.max_episode_steps,
         ),
         agent=_policy_agent.PolicyAgent(
             policy=action_chunk_broker.ActionChunkBroker(

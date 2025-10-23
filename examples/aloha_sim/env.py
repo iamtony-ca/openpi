@@ -9,11 +9,19 @@ from typing_extensions import override
 class AlohaSimEnvironment(_environment.Environment):
     """An environment for an Aloha robot in simulation."""
 
-    def __init__(self, task: str, obs_type: str = "pixels_agent_pos", seed: int = 0) -> None:
+    def __init__(self, task: str, obs_type: str = "pixels_agent_pos", seed: int = 0, max_episode_steps: int | None = None,) -> None:
         np.random.seed(seed)
         self._rng = np.random.default_rng(seed)
 
-        self._gym = gymnasium.make(task, obs_type=obs_type)
+
+        make_kwargs = dict(obs_type=obs_type)
+        if max_episode_steps is not None and max_episode_steps > 0:
+            # Gymnasium은 make()에 전달된 max_episode_steps로 EnvSpec의 기본값을 오버라이드합니다.
+            # TimeLimit 래퍼의 스텝 한도를 바꿔 더 길게 굴릴 수 있어요.
+            make_kwargs["max_episode_steps"] = max_episode_steps
+        self._gym = gymnasium.make(task, **make_kwargs)
+
+        # self._gym = gymnasium.make(task, obs_type=obs_type)
 
         self._last_obs = None
         self._done = True
