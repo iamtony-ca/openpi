@@ -27,6 +27,11 @@ class AlohaSimEnvironment(_environment.Environment):
         self._done = True
         self._episode_reward = 0.0
 
+        self._step_count = 0
+
+        print(">>> gym.spec.max_episode_steps =", getattr(self._gym.spec, "max_episode_steps", None))
+
+
     @override
     def reset(self) -> None:
         gym_obs, _ = self._gym.reset(seed=int(self._rng.integers(2**32 - 1)))
@@ -49,6 +54,11 @@ class AlohaSimEnvironment(_environment.Environment):
     def apply_action(self, action: dict) -> None:
         gym_obs, reward, terminated, truncated, info = self._gym.step(action["actions"])
         self._last_obs = self._convert_observation(gym_obs)  # type: ignore
+        self._step_count = getattr(self, "_step_count", 0) + 1
+        if terminated or truncated:
+            print(f">>> done at step={self._step_count}, terminated={terminated}, truncated={truncated}")
+
+
         self._done = terminated or truncated
         self._episode_reward = max(self._episode_reward, reward)
 
